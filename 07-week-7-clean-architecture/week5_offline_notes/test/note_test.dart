@@ -81,6 +81,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('notes-search-button')));
     await tester.pumpAndSettle();
+    expect(find.text('Belanja'), findsOneWidget);
+    expect(find.text('Kampus'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'BEL');
     await tester.pumpAndSettle();
     expect(find.text('Belanja'), findsOneWidget);

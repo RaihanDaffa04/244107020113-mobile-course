@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/failures.dart';
 import '../../domain/entities/note.dart';
+import '../../domain/usecases/search_notes.dart';
 import '../../../../widgets/note_editor_dialog.dart';
 import '../../../../widgets/note_tile.dart';
 import '../providers/notes_providers.dart';
@@ -74,7 +75,10 @@ class NotesPage extends ConsumerWidget {
               onPressed: () async {
                 final note = await showSearch<Note?>(
                   context: context,
-                  delegate: NotesSearchDelegate(notes),
+                  delegate: NotesSearchDelegate(
+                    notes,
+                    ref.read(searchNotesProvider),
+                  ),
                 );
                 if (note?.id != null && context.mounted) {
                   context.push('/note/${note!.id}');
@@ -162,9 +166,10 @@ class NotesPage extends ConsumerWidget {
 }
 
 class NotesSearchDelegate extends SearchDelegate<Note?> {
-  NotesSearchDelegate(this.notes);
+  NotesSearchDelegate(this.notes, this.searchNotes);
 
   final List<Note> notes;
+  final SearchNotes searchNotes;
 
   @override
   String? get searchFieldLabel => 'Cari judul catatan';
@@ -187,10 +192,7 @@ class NotesSearchDelegate extends SearchDelegate<Note?> {
   Widget buildSuggestions(BuildContext context) => _buildMatches(context);
 
   Widget _buildMatches(BuildContext context) {
-    final normalizedQuery = query.trim().toLowerCase();
-    final matches = notes
-        .where((note) => note.title.toLowerCase().contains(normalizedQuery))
-        .toList();
+    final matches = searchNotes(notes, query);
     if (matches.isEmpty) {
       return const Center(child: Text('Tidak ada catatan yang cocok.'));
     }

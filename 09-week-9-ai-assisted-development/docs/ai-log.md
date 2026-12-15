@@ -42,20 +42,65 @@ batasan, dan bentuk output/verifikasi.
 ## Output awal AI
 
 - Tambahkan ikon pencarian di halaman Catatan yang membuka `SearchDelegate`.
-- Cari secara case-insensitive pada judul saja.
+- Filter judul secara case-insensitive.
 - Tampilkan pesan khusus saat tidak ada judul yang cocok.
 - Tambahkan widget test untuk hasil yang cocok dan hasil kosong.
 - Jangan mengubah repository, SQLite, atau menambah package.
+
+## Debug dan refactor
+
+**Temuan:** output awal menaruh aturan `.where(...)` di `NotesSearchDelegate`
+(presentation). Pencarian terlihat bekerja, tetapi aturan filter belum berada
+di domain dan sulit diuji sebagai use case murni.
+
+**Bukti:** sebelum refactor, aturan filter pencarian berada di
+`notes_page.dart`; belum ada `SearchNotes`. Tes domain ditulis terlebih dahulu
+dan dijalankan dalam keadaan merah:
+
+```text
+Error: .../domain/usecases/search_notes.dart: The system cannot find the file
+Method not found: 'SearchNotes'.
+```
+
+Ini adalah temuan arsitektur/testability, bukan klaim bahwa pengguna mengalami
+bug runtime.
+
+**Akar masalah:** prompt awal menyebut fitur dan batas arsitektur, tetapi
+implementasi pertama belum mengecek posisi aturan filter terhadap dependency
+rule. Aturan bisnis ikut tertulis di widget pencarian.
+
+**Perbaikan kecil:** ekstrak normalisasi query dan filter judul ke use case
+`SearchNotes`. Use case hanya mengimpor entity `Note`; `NotesSearchDelegate`
+menyimpan query UI dan meneruskan notes/query ke use case. Repository dan
+database tidak berubah.
+
+Implementasi khusus pencarian tetap kecil: use case filter murni berisi 12
+baris, tanpa framework, database, atau import dari layer lain.
+
+**Enam langkah verifikasi**
+
+1. Baca halaman, provider, entity, repository, dan test yang terlibat.
+2. Cari dependency framework dan import lintas-layer di domain:
+   `rg "package:flutter|package:dio|package:sqflite|features/notes/(data|presentation)|widgets/" lib/features/notes/domain`
+   tidak menghasilkan match.
+3. API yang digunakan (`String.trim`, `toLowerCase`, `contains`, dan
+   `SearchDelegate`) tersedia; tidak ada package/API eksternal baru.
+4. Jalankan `flutter analyze`; hasil akhir nol issue.
+5. Tambahkan test sukses dan hasil kosong pada use case, serta widget test.
+6. Widget test mensimulasikan query kosong, match judul case-insensitive, dan
+   no-match (termasuk kata yang hanya muncul di body). Sesi emulator/manual
+   terpisah belum dijalankan.
 
 ## Verifikasi dan keputusan
 
 | Saran | Bukti / pemeriksaan | Keputusan |
 |---|---|---|
-| Filter hanya berdasarkan judul | Widget test: query `BEL` menemukan `Belanja`, bukan `Kampus`; query `urgent` (hanya ada di body) menunjukkan empty state. | Diterima |
-| Pencarian memakai state lokal UI | `NotesSearchDelegate` memiliki `query`; filter tinggal di presentation dan data repository tidak berubah. | Diterima |
+| Filter hanya berdasarkan judul | Test use case: `BEL` menemukan `Belanja`; `urgent` yang hanya ada di body menghasilkan list kosong. | Diterima |
+| Aturan filter ada di domain | Bukti merah menunjukkan `SearchNotes` belum ada; setelah dibuat, test use case dan widget lulus. | Diterima |
+| Query disimpan di `SearchDelegate` | `SearchDelegate` sudah mengelola query UI; menambah notifier lain akan menggandakan state untuk fitur ini. | Diterima dengan penyederhanaan |
 | Hasil dapat membuka detail | Tap pada hasil menutup pencarian dengan `Note`; halaman memanggil route detail yang sudah ada. | Diterima |
 | Tambahkan pencarian ke query SQLite | Tidak diperlukan untuk fitur kecil ini dan akan memperluas perubahan ke data layer. | Ditolak |
-| Tambahkan package/state management baru | `SearchDelegate` sudah menyediakan state query; dependency tambahan tidak diperlukan. | Ditolak |
+| Tambahkan package baru | API Flutter yang tersedia sudah cukup; dependency tambahan tidak diperlukan. | Ditolak |
 
 ## Bukti mesin
 
@@ -66,15 +111,23 @@ flutter analyze
 No issues found!
 
 dart format --output=none --set-exit-if-changed lib test
-Formatted 23 files (0 changed)
+Formatted 25 files (0 changed)
+
+flutter test test/search_filter_test.dart
+All tests passed! (3 tests)
 
 flutter test
-All tests passed! (9 tests)
+All tests passed! (12 tests)
 ```
 
 ## Pemeriksaan manual
 
+Widget test menjalankan tiga keadaan query: kosong, `BEL` (match judul), dan
+`urgent` (body-only, no-match). Sesi manual emulator dan screenshot belum
+dilakukan. Checklist untuk sesi manual:
+
 1. Buka Catatan dan pilih ikon pencarian.
-2. Cari sebagian judul dengan kombinasi huruf besar/kecil.
-3. Cari teks yang hanya ada pada isi catatan; hasil harus kosong.
-4. Pilih hasil untuk membuka detail, atau hapus query untuk melihat semua judul.
+2. Kosongkan query; semua judul harus terlihat.
+3. Cari sebagian judul dengan kombinasi huruf besar/kecil.
+4. Cari teks yang hanya ada pada isi catatan; empty state harus tampil.
+5. Pilih hasil untuk membuka detail, atau hapus query untuk melihat semua judul.
