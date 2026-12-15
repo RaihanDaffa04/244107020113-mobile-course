@@ -80,3 +80,80 @@ Saya memperbaiki struktur kontrak repository agar hasil domain dibuat dalam bent
 
 ### 5. Apa yang saya pelajari dari minggu ini?
 Saya belajar bahwa clean architecture bukan hanya membagi folder, tetapi tentang menjaga dependency arah yang benar. Domain harus tetap menjadi pusat logika bisnis, data hanya implementasi, dan UI hanya tampilan. 
+
+---
+
+## Praktikum Minggu 7: Git Hygiene dan Mid Review
+
+### Alur branch
+- `main`: branch stabil untuk kode yang sudah diverifikasi.
+- `develop`: integrasi sementara sebelum gabung ke `main`.
+- `feat/notes-validation`: perubahan validasi judul pada use case `AddNote`.
+
+### Pull request
+Pull request kecil dibuat dari `feat/notes-validation` ke `develop`. Review memeriksa:
+- dua atau lebih kebenaran dan edge case,
+- satu state atau error path,
+- pemisahan antar layer,
+- kegunaan dan ketepatan test,
+- keputusan approve atau `request changes`.
+
+### Validasi perubahan
+Perubahan pada `AddNote`:
+- judul kosong atau hanya berisi whitespace ditolak,
+- judul dan isi catatan dibersihkan dari spasi tepi,
+- repository tidak dipanggil ketika validasi gagal,
+- kegagalan dikembalikan sebagai `ValidationFailure`.
+
+Periksa perubahan sebelum review dengan:
+
+```bash
+flutter analyze
+dart format --set-exit-if-changed lib test
+flutter test
+```
+
+---
+
+## AI Challenge: Review dan Verifikasi
+
+Hasil review AI, bukti pemeriksaan, serta keputusan akhir dicatat di
+[`docs/ai-review-vs-keputusan.md`](../docs/ai-review-vs-keputusan.md).
+
+---
+
+## Praktikum 4: Refactoring, Testing, dan Error Umum
+
+### Tindak lanjut review
+- Perbaikan validasi diarahkan melalui use case `AddNote`; tidak merge sebelum
+  perubahan review wajib selesai dan PR berstatus approve.
+- Seluruh 23 file Dart di `lib/` dan `test/` sudah dirapikan dengan `dart format`.
+- CI menjalankan formatter dalam mode check-only agar PR dengan format berbeda
+  gagal tanpa mengubah file.
+- Perubahan validasi tetap berupa satu fitur kecil, bukan digabung dengan fitur
+  lain yang tidak terkait.
+
+### Bukti wajib sebelum review
+
+```bash
+flutter analyze
+dart format --set-exit-if-changed lib test
+flutter test
+```
+
+### Error umum dan solusi
+
+| Gejala | Penyebab umum | Solusi |
+|---|---|---|
+| PR sulit direview | Banyak fitur bercampur | Pecah berdasarkan fitur dan jaga PR tetap kecil |
+| Konflik merge berulang | Branch lama tidak disinkronkan | Tarik perubahan `develop` sebelum memulai pekerjaan berikutnya |
+| Review berfokus pada spasi | Format tidak dijalankan atau tidak diwajibkan CI | Jalankan formatter dan jadikan pemeriksaan CI wajib |
+| Bug lolos setelah approve | Review tidak diikuti analyze dan test | Jalankan pemeriksaan otomatis dan uji perilaku yang berubah |
+| Saran AI merusak arsitektur | Saran diterima tanpa bukti | Verifikasi dengan source, test, dan aturan dependency; catat alasan bila ditolak |
+
+### Checklist verifikasi mandiri
+- PR berasal dari `develop` dan hanya berisi satu fitur.
+- Semua komentar review yang wajib ditindaklanjuti selesai sebelum merge.
+- `flutter analyze`, format check, dan `flutter test` lulus.
+- Keputusan AI dibandingkan dengan bukti dan dicatat di
+  [`docs/ai-review-vs-keputusan.md`](../docs/ai-review-vs-keputusan.md).

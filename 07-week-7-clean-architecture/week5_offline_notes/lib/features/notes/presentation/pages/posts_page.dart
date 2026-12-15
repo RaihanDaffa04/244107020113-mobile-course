@@ -21,8 +21,7 @@ class PostsPage extends ConsumerWidget {
           Text(forceOffline ? 'Offline' : 'Online'),
           Switch(
             value: forceOffline,
-            onChanged: (v) =>
-                ref.read(forceOfflineProvider.notifier).set(v),
+            onChanged: (v) => ref.read(forceOfflineProvider.notifier).set(v),
           ),
         ],
       ),
@@ -44,7 +43,8 @@ class PostsPage extends ConsumerWidget {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                              content: Text('Offline: sync ditunda')),
+                            content: Text('Offline: sync ditunda'),
+                          ),
                         );
                       }
                       return;
@@ -89,10 +89,16 @@ class PostsPage extends ConsumerWidget {
                       child: ListView.builder(
                         itemCount: items.length,
                         itemBuilder: (context, i) => ListTile(
-                          title: Text(items[i].title,
-                              maxLines: 1, overflow: TextOverflow.ellipsis),
-                          subtitle: Text(items[i].body,
-                              maxLines: 2, overflow: TextOverflow.ellipsis),
+                          title: Text(
+                            items[i].title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            items[i].body,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
                     ),

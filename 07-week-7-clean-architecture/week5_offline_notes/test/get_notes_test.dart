@@ -10,6 +10,7 @@ class FakeNoteRepository implements NoteRepository {
 
   final List<Note> items;
   final bool fail;
+  int addNoteCalls = 0;
 
   @override
   Future<FetchNotesResult> fetchNotes() async {
@@ -27,6 +28,7 @@ class FakeNoteRepository implements NoteRepository {
     required String title,
     String body = '',
   }) async {
+    addNoteCalls++;
     return (
       note: Note(title: title, body: body, updatedAt: DateTime.now()),
       failure: null,
@@ -77,6 +79,16 @@ void main() {
 
     expect(result.note, isNull);
     expect(result.failure, isA<ValidationFailure>());
+    expect(repo.addNoteCalls, 0);
+  });
+
+  test('AddNote menolak judul berisi tab atau newline', () async {
+    final repo = FakeNoteRepository();
+    final result = await AddNote(repo).call(title: '\t\n');
+
+    expect(result.note, isNull);
+    expect(result.failure, isA<ValidationFailure>());
+    expect(repo.addNoteCalls, 0);
   });
 
   test('AddNote menyimpan judul dan body tanpa spasi tepi', () async {

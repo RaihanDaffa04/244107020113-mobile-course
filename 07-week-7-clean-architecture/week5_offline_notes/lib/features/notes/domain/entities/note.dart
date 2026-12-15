@@ -16,12 +16,12 @@ class Note {
   final bool dirty;
 
   Map<String, Object?> toMap() => {
-        'id': id,
-        'title': title,
-        'body': body,
-        'updated_at': updatedAt.toIso8601String(),
-        'dirty': dirty ? 1 : 0,
-      };
+    'id': id,
+    'title': title,
+    'body': body,
+    'updated_at': updatedAt.toIso8601String(),
+    'dirty': dirty ? 1 : 0,
+  };
 
   factory Note.fromMap(Map<String, Object?> map) {
     final rawId = map['id'];

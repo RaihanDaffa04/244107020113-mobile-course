@@ -7,7 +7,7 @@ import '../../domain/repositories/note_repository.dart';
 
 class NoteRepositoryImpl implements NoteRepository {
   NoteRepositoryImpl({Future<Database> Function()? openDb})
-      : _openDb = openDb ?? openNotesDb;
+    : _openDb = openDb ?? openNotesDb;
 
   final Future<Database> Function() _openDb;
 
@@ -16,15 +16,9 @@ class NoteRepositoryImpl implements NoteRepository {
     try {
       final db = await _openDb();
       final rows = await db.query('notes', orderBy: 'updated_at DESC');
-      return (
-        notes: rows.map(Note.fromMap).toList(),
-        failure: null,
-      );
+      return (notes: rows.map(Note.fromMap).toList(), failure: null);
     } catch (error) {
-      return (
-        notes: const <Note>[],
-        failure: mapExceptionToFailure(error),
-      );
+      return (notes: const <Note>[], failure: mapExceptionToFailure(error));
     }
   }
 
@@ -51,10 +45,7 @@ class NoteRepositoryImpl implements NoteRepository {
         failure: null,
       );
     } catch (error) {
-      return (
-        note: null,
-        failure: mapExceptionToFailure(error),
-      );
+      return (note: null, failure: mapExceptionToFailure(error));
     }
   }
 

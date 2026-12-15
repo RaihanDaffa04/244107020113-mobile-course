@@ -14,14 +14,10 @@ void main() {
 final _router = GoRouter(
   initialLocation: '/notes',
   routes: [
-    GoRoute(
-      path: '/',
-      redirect: (context, state) => '/notes',
-    ),
+    GoRoute(path: '/', redirect: (context, state) => '/notes'),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) => HomeShell(
-        navigationShell: navigationShell,
-      ),
+      builder: (context, state, navigationShell) =>
+          HomeShell(navigationShell: navigationShell),
       branches: [
         StatefulShellBranch(
           routes: [

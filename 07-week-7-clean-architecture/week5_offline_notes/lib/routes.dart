@@ -12,8 +12,7 @@ final GoRouter notesRouter = GoRouter(
   routes: [
     GoRoute(
       path: RoutePaths.notes,
-      builder: (BuildContext context, GoRouterState state) =>
-          const NotesPage(),
+      builder: (BuildContext context, GoRouterState state) => const NotesPage(),
     ),
   ],
 );
