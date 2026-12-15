@@ -12,6 +12,16 @@ jobs:
         with:
           flutter-version: "stable"
           channel: "stable"
+      - name: Check formatting
+        run: >-
+          dart format --output=none --set-exit-if-changed
+          lib/core/failures.dart
+          lib/features/notes/domain/usecases/add_note.dart
+          lib/features/notes/presentation/pages/notes_page.dart
+          lib/features/notes/presentation/providers/notes_providers.dart
+          test/get_notes_test.dart
+          test/note_test.dart
+        working-directory: 07-week-7-clean-architecture/week5_offline_notes
       - name: Analyze
         run: flutter analyze
         working-directory: 07-week-7-clean-architecture/week5_offline_notes

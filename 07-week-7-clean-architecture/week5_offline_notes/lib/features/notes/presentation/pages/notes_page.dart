@@ -18,16 +18,21 @@ class NotesPage extends ConsumerWidget {
     if (draft == null || !context.mounted) return;
 
     try {
-      await ref.read(noteRepositoryProvider).addNote(
-        title: draft.title,
-        body: draft.body,
-      );
+      final result = await ref
+          .read(addNoteProvider)
+          .call(title: draft.title, body: draft.body);
+      if (result.failure != null) throw result.failure!;
+      if (result.note == null) {
+        throw StateError('AddNote completed without a note or failure');
+      }
       ref.invalidate(notesProvider);
       ref.invalidate(dirtyCountProvider);
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal menyimpan catatan: ${toUserMessage(error)}')),
+          SnackBar(
+            content: Text('Gagal menyimpan catatan: ${toUserMessage(error)}'),
+          ),
         );
       }
     }
@@ -39,9 +44,8 @@ class NotesPage extends ConsumerWidget {
     final dirtyCount = ref.watch(dirtyCountProvider);
 
     return state.when(
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, _) => Scaffold(
         appBar: AppBar(title: const Text('Catatan')),
         body: Center(
@@ -94,7 +98,9 @@ class NotesPage extends ConsumerWidget {
                         context: context,
                         builder: (context) => AlertDialog(
                           title: const Text('Hapus catatan?'),
-                          content: Text('Catatan "${note.title}" akan dihapus.'),
+                          content: Text(
+                            'Catatan "${note.title}" akan dihapus.',
+                          ),
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(context, false),
@@ -111,7 +117,9 @@ class NotesPage extends ConsumerWidget {
                       if (shouldDelete != true || !context.mounted) return;
 
                       try {
-                        await ref.read(noteRepositoryProvider).deleteNote(note.id!);
+                        await ref
+                            .read(noteRepositoryProvider)
+                            .deleteNote(note.id!);
                         ref.invalidate(notesProvider);
                         ref.invalidate(dirtyCountProvider);
                       } catch (error) {

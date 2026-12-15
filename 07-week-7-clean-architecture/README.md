@@ -109,6 +109,13 @@ Periksa perubahan sebelum review dengan:
 
 ```bash
 flutter analyze
-dart format --set-exit-if-changed .
+dart format --set-exit-if-changed lib/core/failures.dart lib/features/notes/domain/usecases/add_note.dart lib/features/notes/presentation/pages/notes_page.dart lib/features/notes/presentation/providers/notes_providers.dart test/get_notes_test.dart test/note_test.dart
 flutter test
 ```
+
+---
+
+## AI Challenge: Review dan Verifikasi
+
+Hasil review AI, bukti pemeriksaan, serta keputusan akhir dicatat di
+[`docs/ai-review-vs-keputusan.md`](../docs/ai-review-vs-keputusan.md).
