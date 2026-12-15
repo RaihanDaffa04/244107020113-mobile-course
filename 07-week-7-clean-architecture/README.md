@@ -80,3 +80,35 @@ Saya memperbaiki struktur kontrak repository agar hasil domain dibuat dalam bent
 
 ### 5. Apa yang saya pelajari dari minggu ini?
 Saya belajar bahwa clean architecture bukan hanya membagi folder, tetapi tentang menjaga dependency arah yang benar. Domain harus tetap menjadi pusat logika bisnis, data hanya implementasi, dan UI hanya tampilan. 
+
+---
+
+## Praktikum Minggu 7: Git Hygiene dan Mid Review
+
+### Alur branch
+- `main`: branch stabil untuk kode yang sudah diverifikasi.
+- `develop`: integrasi sementara sebelum gabung ke `main`.
+- `feat/notes-validation`: perubahan validasi judul pada use case `AddNote`.
+
+### Pull request
+Pull request kecil dibuat dari `feat/notes-validation` ke `develop`. Review memeriksa:
+- dua atau lebih kebenaran dan edge case,
+- satu state atau error path,
+- pemisahan antar layer,
+- kegunaan dan ketepatan test,
+- keputusan approve atau `request changes`.
+
+### Validasi perubahan
+Perubahan pada `AddNote`:
+- judul kosong atau hanya berisi whitespace ditolak,
+- judul dan isi catatan dibersihkan dari spasi tepi,
+- repository tidak dipanggil ketika validasi gagal,
+- kegagalan dikembalikan sebagai `ValidationFailure`.
+
+Periksa perubahan sebelum review dengan:
+
+```bash
+flutter analyze
+dart format --set-exit-if-changed .
+flutter test
+```

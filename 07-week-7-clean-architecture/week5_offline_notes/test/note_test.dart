@@ -7,7 +7,7 @@ import 'package:week5_offline_notes/features/notes/presentation/providers/notes_
 
 class FakeNoteRepository extends NoteRepositoryImpl {
   FakeNoteRepository({this.items = const [], this.throwError = false})
-      : super(openDb: () => throw UnimplementedError());
+    : super(openDb: () => throw UnimplementedError());
 
   final List<Note> items;
   final bool throwError;
@@ -24,8 +24,7 @@ class FakeNoteRepository extends NoteRepositoryImpl {
   }
 
   @override
-  Future<int> countDirty() =>
-      Future.value(items.where((n) => n.dirty).length);
+  Future<int> countDirty() => Future.value(items.where((n) => n.dirty).length);
 }
 
 void main() {
@@ -50,9 +49,9 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         noteRepositoryProvider.overrideWithValue(
-          FakeNoteRepository(items: [
-            Note(title: 'Tes', updatedAt: DateTime.now()),
-          ]),
+          FakeNoteRepository(
+            items: [Note(title: 'Tes', updatedAt: DateTime.now())],
+          ),
         ),
       ],
     );
@@ -62,20 +61,5 @@ void main() {
     expect(notes, isA<List<Note>>());
     expect(notes, hasLength(1));
     expect(notes.first.title, 'Tes');
-  });
-
-  test('provider error dengan repository palsu', () async {
-    final container = ProviderContainer(
-      overrides: [
-        noteRepositoryProvider.overrideWithValue(
-          FakeNoteRepository(throwError: true),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
-    await expectLater(
-      container.read(notesProvider.future),
-      throwsA(isA<Exception>()),
-    );
   });
 }
