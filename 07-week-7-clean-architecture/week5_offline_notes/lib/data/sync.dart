@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite/sqflite.dart';
@@ -8,8 +9,9 @@ import '../features/notes/data/models/db.dart';
 import '../features/notes/domain/entities/post.dart';
 
 /// Toggle simulasi offline deterministik: true = anggap tidak ada koneksi.
-final forceOfflineProvider =
-    NotifierProvider<ForceOfflineNotifier, bool>(ForceOfflineNotifier.new);
+final forceOfflineProvider = NotifierProvider<ForceOfflineNotifier, bool>(
+  ForceOfflineNotifier.new,
+);
 
 class ForceOfflineNotifier extends Notifier<bool> {
   @override
@@ -40,10 +42,10 @@ Future<List<Post>> readCachedPosts() async {
   for (final row in rows) {
     try {
       final list = jsonDecode(row['payload'] as String) as List<dynamic>;
-      posts.addAll(list
-          .map((e) => Post.fromJson(Map<String, dynamic>.from(e as Map))));
-    } catch (_) {
-    }
+      posts.addAll(
+        list.map((e) => Post.fromJson(Map<String, dynamic>.from(e as Map))),
+      );
+    } catch (_) {}
   }
   return posts;
 }
@@ -52,15 +54,11 @@ Future<void> writeCachedPosts(List<Post> posts) async {
   final db = await openNotesDb();
   await db.delete('cached_posts');
   final payload = jsonEncode(posts.map((p) => p.toJson()).toList());
-  await db.insert(
-    'cached_posts',
-    {
-      'id': 1,
-      'payload': payload,
-      'cached_at': DateTime.now().toIso8601String(),
-    },
-    conflictAlgorithm: ConflictAlgorithm.replace,
-  );
+  await db.insert('cached_posts', {
+    'id': 1,
+    'payload': payload,
+    'cached_at': DateTime.now().toIso8601String(),
+  }, conflictAlgorithm: ConflictAlgorithm.replace);
 }
 
 Future<List<Post>> fetchPostsFromNetwork() async {

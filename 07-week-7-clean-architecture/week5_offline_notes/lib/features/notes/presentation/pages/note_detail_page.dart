@@ -39,11 +39,9 @@ class NoteDetailPage extends ConsumerWidget {
                 if (draft == null || !context.mounted) return;
 
                 try {
-                  await ref.read(noteRepositoryProvider).updateNote(
-                        id,
-                        title: draft.title,
-                        body: draft.body,
-                      );
+                  await ref
+                      .read(noteRepositoryProvider)
+                      .updateNote(id, title: draft.title, body: draft.body);
                   ref.invalidate(noteDetailProvider(id));
                   ref.invalidate(notesProvider);
                   ref.invalidate(dirtyCountProvider);
@@ -74,7 +72,10 @@ class NoteDetailPage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(note.title, style: Theme.of(context).textTheme.headlineSmall),
+                Text(
+                  note.title,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
                 const SizedBox(height: 8),
                 Text('Diperbarui: ${formatNoteTimestamp(note.updatedAt)}'),
                 const SizedBox(height: 8),

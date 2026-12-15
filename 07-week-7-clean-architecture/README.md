@@ -109,7 +109,7 @@ Periksa perubahan sebelum review dengan:
 
 ```bash
 flutter analyze
-dart format --set-exit-if-changed lib/core/failures.dart lib/features/notes/domain/usecases/add_note.dart lib/features/notes/presentation/pages/notes_page.dart lib/features/notes/presentation/providers/notes_providers.dart test/get_notes_test.dart test/note_test.dart
+dart format --set-exit-if-changed lib test
 flutter test
 ```
 
@@ -119,3 +119,41 @@ flutter test
 
 Hasil review AI, bukti pemeriksaan, serta keputusan akhir dicatat di
 [`docs/ai-review-vs-keputusan.md`](../docs/ai-review-vs-keputusan.md).
+
+---
+
+## Praktikum 4: Refactoring, Testing, dan Error Umum
+
+### Tindak lanjut review
+- Perbaikan validasi diarahkan melalui use case `AddNote`; tidak merge sebelum
+  perubahan review wajib selesai dan PR berstatus approve.
+- Seluruh 23 file Dart di `lib/` dan `test/` sudah dirapikan dengan `dart format`.
+- CI menjalankan formatter dalam mode check-only agar PR dengan format berbeda
+  gagal tanpa mengubah file.
+- Perubahan validasi tetap berupa satu fitur kecil, bukan digabung dengan fitur
+  lain yang tidak terkait.
+
+### Bukti wajib sebelum review
+
+```bash
+flutter analyze
+dart format --set-exit-if-changed lib test
+flutter test
+```
+
+### Error umum dan solusi
+
+| Gejala | Penyebab umum | Solusi |
+|---|---|---|
+| PR sulit direview | Banyak fitur bercampur | Pecah berdasarkan fitur dan jaga PR tetap kecil |
+| Konflik merge berulang | Branch lama tidak disinkronkan | Tarik perubahan `develop` sebelum memulai pekerjaan berikutnya |
+| Review berfokus pada spasi | Format tidak dijalankan atau tidak diwajibkan CI | Jalankan formatter dan jadikan pemeriksaan CI wajib |
+| Bug lolos setelah approve | Review tidak diikuti analyze dan test | Jalankan pemeriksaan otomatis dan uji perilaku yang berubah |
+| Saran AI merusak arsitektur | Saran diterima tanpa bukti | Verifikasi dengan source, test, dan aturan dependency; catat alasan bila ditolak |
+
+### Checklist verifikasi mandiri
+- PR berasal dari `develop` dan hanya berisi satu fitur.
+- Semua komentar review yang wajib ditindaklanjuti selesai sebelum merge.
+- `flutter analyze`, format check, dan `flutter test` lulus.
+- Keputusan AI dibandingkan dengan bukti dan dicatat di
+  [`docs/ai-review-vs-keputusan.md`](../docs/ai-review-vs-keputusan.md).

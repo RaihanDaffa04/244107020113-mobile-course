@@ -12,12 +12,12 @@ class NoteModel extends Note {
 
   @override
   Map<String, Object?> toMap() => {
-        'id': id,
-        'title': title,
-        'body': body,
-        'updated_at': updatedAt.toIso8601String(),
-        'dirty': dirty ? 1 : 0,
-      };
+    'id': id,
+    'title': title,
+    'body': body,
+    'updated_at': updatedAt.toIso8601String(),
+    'dirty': dirty ? 1 : 0,
+  };
 
   factory NoteModel.fromMap(Map<String, Object?> map) {
     final rawId = map['id'];
@@ -47,10 +47,10 @@ class NoteModel extends Note {
   }
 
   Note toEntity() => Note(
-        id: id,
-        title: title,
-        body: body,
-        updatedAt: updatedAt,
-        dirty: dirty,
-      );
+    id: id,
+    title: title,
+    body: body,
+    updatedAt: updatedAt,
+    dirty: dirty,
+  );
 }
