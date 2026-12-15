@@ -1,9 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:week5_offline_notes/core/failures.dart';
 import 'package:week5_offline_notes/features/notes/data/repositories/note_repository_impl.dart';
 import 'package:week5_offline_notes/features/notes/domain/entities/note.dart';
 import 'package:week5_offline_notes/features/notes/presentation/providers/notes_providers.dart';
+import 'package:week5_offline_notes/features/notes/presentation/pages/notes_page.dart';
 
 class FakeNoteRepository extends NoteRepositoryImpl {
   FakeNoteRepository({this.items = const [], this.throwError = false})
@@ -61,5 +63,30 @@ void main() {
     expect(notes, isA<List<Note>>());
     expect(notes, hasLength(1));
     expect(notes.first.title, 'Tes');
+  });
+
+  testWidgets('search matches titles and shows an empty state', (tester) async {
+    final repository = FakeNoteRepository(
+      items: [
+        Note(title: 'Belanja', body: 'kampus', updatedAt: DateTime(2026)),
+        Note(title: 'Kampus', body: 'urgent', updatedAt: DateTime(2026)),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [noteRepositoryProvider.overrideWithValue(repository)],
+        child: const MaterialApp(home: NotesPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('notes-search-button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'BEL');
+    await tester.pumpAndSettle();
+    expect(find.text('Belanja'), findsOneWidget);
+    expect(find.text('Kampus'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'urgent');
+    await tester.pumpAndSettle();
+    expect(find.text('Tidak ada catatan yang cocok.'), findsOneWidget);
   });
 }

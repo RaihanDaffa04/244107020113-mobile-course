@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/failures.dart';
+import '../../domain/entities/note.dart';
 import '../../../../widgets/note_editor_dialog.dart';
 import '../../../../widgets/note_tile.dart';
 import '../providers/notes_providers.dart';
@@ -66,6 +67,20 @@ class NotesPage extends ConsumerWidget {
         appBar: AppBar(
           title: const Text('Catatan'),
           actions: [
+            IconButton(
+              key: const ValueKey('notes-search-button'),
+              tooltip: 'Cari catatan',
+              icon: const Icon(Icons.search),
+              onPressed: () async {
+                final note = await showSearch<Note?>(
+                  context: context,
+                  delegate: NotesSearchDelegate(notes),
+                );
+                if (note?.id != null && context.mounted) {
+                  context.push('/note/${note!.id}');
+                }
+              },
+            ),
             dirtyCount.maybeWhen(
               data: (count) => count > 0
                   ? Padding(
@@ -142,6 +157,48 @@ class NotesPage extends ConsumerWidget {
           child: const Icon(Icons.add),
         ),
       ),
+    );
+  }
+}
+
+class NotesSearchDelegate extends SearchDelegate<Note?> {
+  NotesSearchDelegate(this.notes);
+
+  final List<Note> notes;
+
+  @override
+  String? get searchFieldLabel => 'Cari judul catatan';
+
+  @override
+  List<Widget> buildActions(BuildContext context) => [
+    IconButton(icon: const Icon(Icons.clear), onPressed: () => query = ''),
+  ];
+
+  @override
+  Widget buildLeading(BuildContext context) => IconButton(
+    icon: const Icon(Icons.arrow_back),
+    onPressed: () => close(context, null),
+  );
+
+  @override
+  Widget buildResults(BuildContext context) => _buildMatches(context);
+
+  @override
+  Widget buildSuggestions(BuildContext context) => _buildMatches(context);
+
+  Widget _buildMatches(BuildContext context) {
+    final normalizedQuery = query.trim().toLowerCase();
+    final matches = notes
+        .where((note) => note.title.toLowerCase().contains(normalizedQuery))
+        .toList();
+    if (matches.isEmpty) {
+      return const Center(child: Text('Tidak ada catatan yang cocok.'));
+    }
+    return ListView(
+      children: [
+        for (final note in matches)
+          ListTile(title: Text(note.title), onTap: () => close(context, note)),
+      ],
     );
   }
 }
