@@ -11,6 +11,10 @@ class LocalFailure extends Failure {
   const LocalFailure(super.message);
 }
 
+class ValidationFailure extends Failure {
+  const ValidationFailure(super.message);
+}
+
 class NetworkFailure extends Failure {
   const NetworkFailure(super.message);
 }
@@ -35,9 +39,7 @@ Failure mapExceptionToFailure(Object error) {
       normalized.contains('database') ||
       normalized.contains('lock') ||
       normalized.contains('sqlite')) {
-    return const LocalFailure(
-      'Database sedang sibuk. Silakan coba lagi.',
-    );
+    return const LocalFailure('Database sedang sibuk. Silakan coba lagi.');
   }
 
   return const LocalFailure('Terjadi masalah. Silakan coba lagi.');

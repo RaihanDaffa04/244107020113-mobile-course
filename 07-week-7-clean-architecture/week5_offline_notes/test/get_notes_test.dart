@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:week5_offline_notes/core/failures.dart';
 import 'package:week5_offline_notes/features/notes/domain/entities/note.dart';
 import 'package:week5_offline_notes/features/notes/domain/repositories/note_repository.dart';
+import 'package:week5_offline_notes/features/notes/domain/usecases/add_note.dart';
 import 'package:week5_offline_notes/features/notes/domain/usecases/get_notes.dart';
 
 class FakeNoteRepository implements NoteRepository {
@@ -27,11 +28,7 @@ class FakeNoteRepository implements NoteRepository {
     String body = '',
   }) async {
     return (
-      note: Note(
-        title: title,
-        body: body,
-        updatedAt: DateTime.now(),
-      ),
+      note: Note(title: title, body: body, updatedAt: DateTime.now()),
       failure: null,
     );
   }
@@ -58,9 +55,9 @@ class FakeNoteRepository implements NoteRepository {
 
 void main() {
   test('GetNotes meneruskan daftar dari repository', () async {
-    final repo = FakeNoteRepository(items: [
-      Note(title: 'A', updatedAt: DateTime(2026, 9, 27)),
-    ]);
+    final repo = FakeNoteRepository(
+      items: [Note(title: 'A', updatedAt: DateTime(2026, 9, 27))],
+    );
     final result = await GetNotes(repo).call();
     expect(result.failure, isNull);
     expect(result.notes.length, 1);
@@ -72,5 +69,23 @@ void main() {
     final result = await GetNotes(repo).call();
     expect(result.failure, isA<LocalFailure>());
     expect(result.notes, isEmpty);
+  });
+
+  test('AddNote menolak judul kosong', () async {
+    final repo = FakeNoteRepository();
+    final result = await AddNote(repo).call(title: '   ');
+
+    expect(result.note, isNull);
+    expect(result.failure, isA<ValidationFailure>());
+  });
+
+  test('AddNote menyimpan judul dan body tanpa spasi tepi', () async {
+    final repo = FakeNoteRepository();
+    final result = await AddNote(repo)
+        .call(title: '  Catatan baru  ', body: '  Isi catatan  ');
+
+    expect(result.failure, isNull);
+    expect(result.note?.title, 'Catatan baru');
+    expect(result.note?.body, 'Isi catatan');
   });
 }
