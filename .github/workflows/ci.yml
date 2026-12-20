@@ -1,23 +1,53 @@
-name: ci
+name: Flutter CI
 
 on:
   pull_request:
+    branches: [main]
+    paths:
+      - "12-week-12-testing-quality-assurance/**"
+      - ".github/workflows/ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "12-week-12-testing-quality-assurance/**"
+      - ".github/workflows/ci.yml"
+
+permissions:
+  contents: read
 
 jobs:
-  verify:
+  verify-and-build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 12-week-12-testing-quality-assurance
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: "stable"
-          channel: "stable"
+          flutter-version: "3.47.2"
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed lib test
-        working-directory: 07-week-7-clean-architecture/week5_offline_notes
+        run: dart format --output=none --set-exit-if-changed lib test integration_test
       - name: Analyze
         run: flutter analyze
-        working-directory: 07-week-7-clean-architecture/week5_offline_notes
-      - name: Test
+      - name: Unit and widget tests
         run: flutter test
-        working-directory: 07-week-7-clean-architecture/week5_offline_notes
+      - name: Build Android APK
+        run: flutter build apk --release
+      - name: Build Android App Bundle
+        run: flutter build appbundle --release
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-${{ github.sha }}
+          path: |
+            12-week-12-testing-quality-assurance/build/app/outputs/flutter-apk/app-release.apk
+            12-week-12-testing-quality-assurance/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
